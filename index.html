@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nightfall Nexus | Stealth Platformer</title>
+    <meta name="description"
+        content="A dark stealth 2D platformer game. Move through shadows, avoid guards, and eliminate targets.">
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Share+Tech+Mono&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/phaser@3.60.0/dist/phaser.min.js"></script>
+</head>
+
+<body>
+    <div id="game-wrapper">
+        <div id="game-container"></div>
+        <div id="ui-overlay">
+            <!-- Title Screen -->
+            <div id="title-screen">
+                <div class="title-content">
+                    <h1>NIGHTFALL NEXUS</h1>
+                    <p class="subtitle">A STEALTH PLATFORMER</p>
+                    <div class="story-text">
+                        <p>Neo-Tokyo is controlled by a surveillance empire.</p>
+                        <p>You are "The Shadow" — eliminate Commander Alpha.</p>
+                    </div>
+                    <button id="start-btn">▶ START GAME</button>
+                    <button id="story-btn">📜 STORY</button>
+                    <button id="tutorial-btn">📖 HOW TO PLAY</button>
+                </div>
+                <div class="dev-credit">Developed by <span>Tahoor Siddiqui</span></div>
+                <div class="scanner-line"></div>
+            </div>
+
+            <!-- Story Screen -->
+            <div id="story-screen" style="display: none;">
+                <div class="story-content">
+                    <h2>THE STORY</h2>
+
+                    <div class="story-chapter">
+                        <h3>🌃 NEO-TOKYO, 2087</h3>
+                        <p>The city never sleeps. Neon lights pierce through the eternal smog, while surveillance drones
+                            patrol every corner. The megacorporation <span class="highlight-red">SENTINEL</span>
+                            controls everything — the police, the media, the government.</p>
+                    </div>
+
+                    <div class="story-chapter">
+                        <h3>👤 THE SHADOW</h3>
+                        <p>You are <span class="highlight-blue">Kai Nakamura</span>, codename: "The Shadow." Once an
+                            elite operative for SENTINEL, you discovered their darkest secret — Project OBLIVION, a plan
+                            to implant neural control chips in every citizen.</p>
+                        <p>When you tried to expose them, they murdered your family and erased your identity.</p>
+                    </div>
+
+                    <div class="story-chapter">
+                        <h3>🎯 THE MISSION</h3>
+                        <p>The resistance has given you one chance at revenge. <span class="highlight-red">Commander
+                                Alpha</span>, the architect of Project OBLIVION, is hiding in a heavily fortified
+                            compound.</p>
+                        <p>Infiltrate. Eliminate. Disappear.</p>
+                        <p><strong>No witnesses. No mercy. Only shadows.</strong></p>
+                    </div>
+
+                    <button id="story-back-btn">← BACK TO MENU</button>
+                </div>
+            </div>
+
+            <!-- Tutorial Screen -->
+            <div id="tutorial-screen" style="display: none;">
+                <div class="tutorial-content">
+                    <h2>HOW TO PLAY</h2>
+
+                    <div class="tutorial-sections">
+                        <div class="tutorial-section">
+                            <h3>🎮 MOVEMENT</h3>
+                            <div class="key-row">
+                                <div class="key">W</div><span>Jump</span>
+                            </div>
+                            <div class="key-row">
+                                <div class="key">A</div><span>Move Left</span>
+                                <div class="key">D</div><span>Move Right</span>
+                            </div>
+                            <div class="key-row">
+                                <div class="key">S</div><span>Crouch (Hide in Shadow)</span>
+                            </div>
+                        </div>
+
+                        <div class="tutorial-section">
+                            <h3>⚡ ABILITIES</h3>
+                            <div class="key-row">
+                                <div class="key wide">SHIFT</div><span>Dash (Uses Stamina)</span>
+                            </div>
+                            <div class="key-row">
+                                <div class="key wide">SPACE</div><span>Takedown (Behind Enemy)</span>
+                            </div>
+                            <div class="key-row">
+                                <span class="hint">Wall Touch = Slide | W while Sliding = Climb</span>
+                            </div>
+                        </div>
+
+                        <div class="tutorial-section">
+                            <h3>👁 STEALTH RULES</h3>
+                            <ul>
+                                <li><span class="yellow">Yellow Cones</span> = Guard Vision</li>
+                                <li><span class="green">Green Cones</span> = Camera Vision</li>
+                                <li><span class="blue">Blue Circles</span> = Drone Detection</li>
+                                <li><span class="red">Red Beams</span> = Lasers (Damage!)</li>
+                                <li><strong>CROUCH</strong> to become harder to detect</li>
+                                <li>Stay in <strong>SHADOW</strong> areas to hide</li>
+                            </ul>
+                        </div>
+
+                        <div class="tutorial-section">
+                            <h3>🎯 OBJECTIVE</h3>
+                            <p>Navigate to the right side of the level.</p>
+                            <p>Find and eliminate <span class="red">Commander Alpha</span> (marked with ★).</p>
+                            <p>Avoid detection or the mission fails!</p>
+                        </div>
+                    </div>
+
+                    <button id="back-btn">← BACK TO MENU</button>
+                </div>
+            </div>
+
+            <!-- HUD -->
+            <div id="hud" style="display: none;">
+                <div id="left-hud">
+                    <div id="status-indicator" class="hidden">
+                        <span id="visibility-icon">👁</span>
+                        <span id="status-text">HIDDEN</span>
+                    </div>
+                    <div id="health-display">
+                        <span>❤</span>
+                        <span id="health-value">100</span>
+                    </div>
+                    <button id="pause-btn">⏸ ESC</button>
+                </div>
+                <div id="center-hud">
+                    <div id="detection-label">DETECTION</div>
+                </div>
+                <div id="right-hud">
+                    <div id="objective">
+                        <span class="objective-icon">◉</span>
+                        <span>TARGET: Commander Alpha →</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- In-Game Tutorial Hints (shown first playthrough) -->
+            <div id="game-hints" style="display: none;">
+                <div id="hint-box">
+                    <span id="hint-text"></span>
+                    <span id="hint-dismiss">(Press any key)</span>
+                </div>
+            </div>
+
+            <!-- Ability Bar -->
+            <div id="ability-bar" style="display: none;">
+                <div class="ability" id="dash-ability">
+                    <span class="ability-key">SHIFT</span>
+                    <span class="ability-name">DASH</span>
+                    <div class="ability-cooldown"></div>
+                </div>
+                <div class="ability" id="takedown-ability">
+                    <span class="ability-key">SPACE</span>
+                    <span class="ability-name">TAKEDOWN</span>
+                </div>
+            </div>
+
+            <!-- Game Over -->
+            <div id="game-over" style="display: none;">
+                <div class="game-over-content">
+                    <h2>☠ DETECTED</h2>
+                    <p>The shadows have failed you...</p>
+                    <button id="retry-btn">🔄 TRY AGAIN</button>
+                </div>
+            </div>
+
+            <!-- Win Screen -->
+            <div id="win-screen" style="display: none;">
+                <div class="win-content">
+                    <h2>✓ TARGET ELIMINATED</h2>
+                    <p>Mission Complete!</p>
+                    <div class="stats">
+                        <p>Time: <span id="completion-time">--:--</span></p>
+                    </div>
+                    <button id="next-btn">▶ PLAY AGAIN</button>
+                </div>
+            </div>
+
+            <!-- Pause Screen -->
+            <div id="pause-screen" style="display: none;">
+                <h2>⏸ PAUSED</h2>
+                <div class="pause-controls">
+                    <p>ESC - Resume</p>
+                </div>
+                <button id="resume-btn">▶ RESUME</button>
+                <button id="mainmenu-btn">🏠 MAIN MENU</button>
+            </div>
+
+            <!-- Controls Reminder (bottom of screen during gameplay) -->
+            <div id="controls-reminder" style="display: none;">
+                <span><kbd>A</kbd><kbd>D</kbd> Move</span>
+                <span><kbd>W</kbd> Jump</span>
+                <span><kbd>S</kbd> Crouch</span>
+                <span><kbd>SHIFT</kbd> Dash</span>
+                <span><kbd>SPACE</kbd> Takedown</span>
+                <span><kbd>ESC</kbd> Pause</span>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="src/main.js"></script>
+</body>
+
+</html>
